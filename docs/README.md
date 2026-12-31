@@ -89,7 +89,7 @@ runtime configuration: WiFi credentials, the Kraken API key, valuation
 currency, chart interval, display time zone, night mode, the watchlist
 and card-defined price alarms. Its comments document every key the
 parser accepts; the parser itself is `src/drivers/config_store.cpp`, and
-the project `README.md` has the summary table.
+`CONFIGURATION.md` has the summary table.
 
 The example contains placeholders only. A filled-in copy holds
 credentials and belongs on the card, never in the repository.

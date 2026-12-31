@@ -26,8 +26,9 @@ doc discipline. All of that is below.
 session.** It is both the hardware map and a dated lab record:
 measurements, decisions, failed hypotheses. Later sections supersede
 earlier ones; where that happened the earlier text carries a note
-pointing forward. `README.md` is the short entry point (what the device
-does, how to build, the architecture).
+pointing forward. `README.md` is for visitors; build, behaviour and
+architecture are in `docs/DEVELOPMENT.md`, settings in
+`docs/CONFIGURATION.md`.
 
 ---
 
@@ -94,7 +95,8 @@ document.
   at boot — the reader attaches late, and a reset kills its descriptor.
 - **Update `SPEC.md` and the affected `docs/` file in the same commit**
   as the behaviour change. Settled decisions go into SPEC immediately —
-  what changed and why. `README.md` and this file follow when the
+  what changed and why. `README.md`, `docs/DEVELOPMENT.md`,
+  `docs/CONFIGURATION.md` and this file follow when the
   user-visible behaviour, the envs or the module layout change.
 - **Commit messages carry the reasoning**: what changed, why, what was
   verified, what was left unverified. Repos are created **private**.
@@ -179,10 +181,13 @@ Rules the product added, each visible in the code today:
 ## Directory conventions
 
 ```
-README.md                entry point: what it does, build, architecture
+README.md                for visitors: what it is, install, key, backup
 SPEC.md                  source of truth (hardware map + dated lab record)
 CLAUDE.md                this file
 docs/                    links to the primary sources (see docs/README.md)
+  DEVELOPMENT.md         behaviour in detail, build, environments, architecture
+  CONFIGURATION.md       all settings and the card's file
+  images/                the screens shown in README.md, drawn on a PC
   kraken.conf.example    template for the card's configuration file
 src/
   board_pins.h           single pin-map header
