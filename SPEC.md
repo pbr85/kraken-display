@@ -4028,8 +4028,19 @@ same day; the quotes above are translations.
 device" off kept WiFi, watchlist and alarms; an install with it on led to
 the first start, and the settings came back from the card's backup.
 
-**Not verified:** the workflow, which has not run yet; the page over https;
-Windows and macOS; a board that never ran this firmware.
+**v1.1.0-rc1:** the mirror and the workflow work, build and release came out
+complete, the page was skipped as intended. The update file from that
+release was flashed to the board: settings kept, both sockets up, no present
+timeout, and the user found clock, prices, touch, watchlist and alarms fine.
+
+- **A tag alone does not start the mirror.** Forgejo syncs on commits to a
+  branch, otherwise at its interval. Push the tag together with a commit, or
+  press "Synchronize now".
+- **An open flash page holds the port.** Firefox still had it after the
+  install, and esptool could not open it until the tab was closed.
+
+**Not verified when this was written:** the page over https; Windows and
+macOS; a board that never ran this firmware.
 
 **The public history starts with one commit** (decided with the user). The
 earlier one is kept in a private archive, so commit hashes in this file from

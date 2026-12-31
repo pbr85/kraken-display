@@ -264,10 +264,12 @@ Settled in Phase 2, with the reasoning in SPEC:
   turns a tag `v*` into a release and the flash page (`web/`). Tag only what
   ran on hardware. A changed `core_dir` has to be changed in the Forgejo file
   too (`CORE_DIR`). Never change anything on GitHub directly.
+  Push a tag together with a commit (`git push --atomic origin master <tag>`):
+  a tag alone does not start the mirror.
 
 ## Open
 
-Next: the public GitHub mirror and the first release from it. Not yet done or not verified, per SPEC: the
+Not yet done or not verified, per SPEC: the
 RS485 `RO` level and a real bus test; CAN above 250 kbit/s with
 termination; the bad-key case; a DST
 transition; a run of days; card removal while running; a boot with the
