@@ -1,0 +1,11 @@
+.pio/
+.vscode/
+*.bin
+sdkconfig.*
+sdkconfig
+include/build_info.h
+# written by every HybridCompile build
+managed_components/
+.dummy/
+# this machine only, e.g. upload_port
+platformio.local.ini

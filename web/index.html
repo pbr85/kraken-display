@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Install Kraken Display</title>
+<meta name="description" content="Install the Kraken Display firmware on a Waveshare ESP32-S3-Touch-LCD-4.3B from the browser.">
+<script type="module" src="esp-web-tools/install-button.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1722);--ink:light-dark(#14202e,#eef4f8);--soft:light-dark(#4b5b6b,#a9bac8);--line:light-dark(#cfd8df,#33424f);--go:#1c6f33;--warn:light-dark(#a3180f,#ff9c92)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main,footer{max-width:1080px;margin:auto;padding:clamp(24px,5vw,56px) max(5vw,16px)}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px;align-items:center}
+h1{font-size:clamp(34px,5vw,48px);line-height:1.08;margin:0 0 12px}
+h2{font-size:22px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:62ch}
+figure{margin:0}
+.unit{background:#0a0d12;border-radius:16px;padding:18px;box-shadow:0 18px 40px #0005}
+.unit img{display:block;width:100%;height:auto;border-radius:3px}
+figcaption,.soft,footer{color:var(--soft);font-size:15px}
+figcaption{margin-top:12px}
+ol{list-style:none;padding:0;margin:48px 0 0;border-top:1px solid var(--line)}
+ol>li{padding:22px 0;border-bottom:1px solid var(--line)}
+button.go{font:600 19px system-ui,sans-serif;color:#fff;background:var(--go);border:0;border-radius:8px;padding:14px 28px;min-height:52px;cursor:pointer;margin:8px 0}
+button.go:hover{filter:brightness(1.12)}
+:focus-visible{outline:3px solid #2f9bd8;outline-offset:3px}
+.warn{color:var(--warn);font-weight:600}
+.no{display:block;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:8px 0;max-width:62ch}
+details{border-bottom:1px solid var(--line)}
+summary{padding:14px 0;font-weight:600;cursor:pointer}
+details p:last-child{margin-bottom:18px}
+a{color:inherit}
+footer{padding-top:0}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div>
+    <h1>Kraken Display</h1>
+    <p>Prices, your portfolio and price alarms on a small touch display. It only reads your account and cannot trade.</p>
+  </div>
+  <figure>
+    <div class="unit"><img src="screen.png" width="800" height="480" alt="The Chart screen: Bitcoin in euros over 30 days"></div>
+    <figcaption>The Chart screen</figcaption>
+  </figure>
+</div>
+
+<ol>
+  <li><h2>1. Connect the display by USB</h2>
+    <p>Use the USB-C port and a cable that carries data, on a computer.</p></li>
+  <li><h2>2. Install</h2>
+    <p>Choose the port named "USB JTAG/serial debug unit".</p>
+    <esp-web-install-button manifest="manifest.json">
+      <button class="go" slot="activate">Install @VERSION@</button>
+      <span class="no" slot="unsupported">This browser cannot install on a USB device. Open this page in Chrome, Edge or Firefox on a computer.</span>
+      <span class="no" slot="not-allowed">Installing works only when this page is opened over https.</span>
+    </esp-web-install-button>
+    <p class="warn">Only for the Waveshare ESP32-S3-Touch-LCD-4.3B. This page cannot tell it from other ESP32-S3 boards.</p></li>
+  <li><h2>3. Scan the QR code on the display</h2>
+    <p>Your phone then asks for your WiFi and, if you want your portfolio, a Kraken key.</p></li>
+</ol>
+
+<details><summary>Updating a display that already runs this</summary>
+  <p>Install the same way and leave "Erase device" off. WiFi, Kraken key, watchlist and alarms stay. With "Erase device" on, all of them are deleted.</p></details>
+<details><summary>No port shown, or the install fails</summary>
+  <p>Try another cable first: many only charge. Close other programs that use the port.</p>
+  <p>Then hold BOOT on the board, press RESET, let go of BOOT, and install again. If the screen stays dark afterwards, press RESET once.</p>
+  <p>On Linux your user needs access to serial ports, usually through the group "dialout".</p></details>
+<details><summary>Which Kraken key it needs</summary>
+  <p>A key with "Query Funds" and "WebSocket interface" and nothing else. Without trading or withdrawal rights, a stolen key cannot move money. You can skip the key: prices and alarms work without it.</p>
+  <p>The key goes from your phone to the display only, never to this page. It is stored on the display unencrypted, so whoever has the display can read it.</p></details>
+</main>
+<footer>
+  <p><a href="@SOURCE@">Source code of @VERSION@</a> · <a href="LICENSE">Licence (MIT)</a> · <a href="THIRD-PARTY-LICENSES.txt">Libraries in the firmware</a> · <a href="esp-web-tools/LICENSE">Installer: ESP Web Tools (Apache-2.0)</a> · <a href="SHA256SUMS">Checksums</a></p>
+  <p>A private project, not affiliated with Kraken, Waveshare or Espressif.</p>
+</footer>
+</body>
+</html>

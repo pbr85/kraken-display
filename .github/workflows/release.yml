@@ -1,0 +1,100 @@
+# Runs on the public GitHub mirror only (Forgejo reads .forgejo/workflows).
+# A tag v* becomes a release and, unless it is a pre-release (hyphen in the
+# name), the flash page. One build serves both.
+# Actions are pinned to commits: they handle what people flash.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PIO_ENV: m28_alarms
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # No cache: nothing built by an earlier run can end up in a release.
+      - name: Build
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pio"
+          "$RUNNER_TEMP/pio/bin/pip" install -q platformio==6.2.0
+          if ! "$RUNNER_TEMP/pio/bin/pio" run -e "$PIO_ENV" > build.log 2>&1; then
+            grep -nE 'error|Error|FAILED' build.log | head -n 40
+            tail -n 60 build.log
+            exit 1
+          fi
+          grep -E '^(RAM|Flash):|SUCCESS' build.log | tail -n 4
+          cat include/build_info.h
+
+      - name: Collect
+        run: |
+          v="$GITHUB_REF_NAME"
+          mkdir out
+          cp ".pio/build/$PIO_ENV/firmware.factory.bin" "out/kraken-display-$v-factory.bin"
+          cp ".pio/build/$PIO_ENV/firmware.bin"         "out/kraken-display-$v-update.bin"
+          cp docs/kraken.conf.example LICENSE THIRD-PARTY-LICENSES.txt out/
+          (cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          python3 web/build_site.py "$v" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$v" site
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: out/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          v="$GITHUB_REF_NAME"
+          cat > notes.md <<EOF
+          For the Waveshare ESP32-S3-Touch-LCD-4.3B only.
+
+          - \`kraken-display-$v-factory.bin\`: new board, flash at 0x0. Erases the settings stored on the chip.
+          - \`kraken-display-$v-update.bin\`: board that already runs this firmware, flash at 0x10000.
+          - \`kraken.conf.example\`: template for the microSD card, optional.
+          - \`LICENSE\`, \`THIRD-PARTY-LICENSES.txt\`: MIT for this project; the libraries in the firmware have their own licences, two of them LGPL-2.1. The source is this repository at tag \`$v\`.
+
+          Steps, and installing from the browser, are in the README.
+          EOF
+          pre=; case "$v" in *-*) pre=--prerelease ;; esac
+          gh release create "$v" out/* --verify-tag --title "$v" --notes-file notes.md $pre
+
+  page:
+    needs: [build, release]
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.page.outputs.page_url }}
+    steps:
+      - id: page
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,82 @@
+# waveshare_touch43b — Phase 2 configuration.
+#
+# Copy onto the microSD card (FAT) as /kraken.conf. The display keeps its
+# settings in its own flash and loads this file only when asked: at the
+# first start, or later from Settings > SD card > Read card. Afterwards the card is not needed.
+#
+# This file holds credentials in plain text: whoever holds the card can read
+# them. Keep the card with the device, and use a Kraken API key with
+# READ-ONLY permissions: "Query Funds" and "WebSocket interface", nothing
+# else. No trading, no withdrawal. The protection that matters is a key that
+# cannot move money.
+#
+# Format: key = value, one per line. Blank lines and lines STARTING with '#'
+# are ignored. A '#' after a value is not a comment, it is part of the value.
+# Lines are limited to 255 characters.
+#
+# Unknown keys are refused, not ignored — a typo in api_secret would
+# otherwise leave the device silently unauthenticated, which looks exactly
+# like a Kraken outage. So is a value that is too long, and a line without
+# '='. One bad line rejects the whole file: nothing from it is used, and the
+# display names the line.
+
+# If a key other than watch/alarm appears twice, the last one wins.
+
+# Up to 32 and 63 characters.
+wifi_ssid = your-network
+wifi_pass = your-password
+
+# From kraken.com -> Settings -> API. Read-only permissions only.
+# Leave both blank to run on public market data alone: the watchlist still
+# works, the portfolio screen does not.
+api_key =
+api_secret =
+
+# Currency the portfolio is valued in (default EUR, up to 7 characters).
+# Each held asset is priced from the pair <ASSET>/<fiat>; an asset Kraken
+# has no such pair for is shown without a value and left out of the total.
+fiat = EUR
+
+# Candle length for the chart, minutes: 1, 5, 15, 30, 60, 240 or 1440.
+# Default 60. 720 candles are kept, so 60 = 30 days, 15 = 7.5 days.
+chart_interval = 60
+
+# Display time zone. Known names: Europe/Berlin (default), Europe/Vienna,
+# Europe/Zurich, Europe/Amsterdam, Europe/Paris, Europe/London,
+# Europe/Lisbon, Europe/Helsinki, America/New_York, America/Los_Angeles,
+# Asia/Tokyo, UTC. Anything else is used as a POSIX TZ rule verbatim,
+# e.g. CET-1CEST,M3.5.0,M10.5.0/3 (up to 47 characters; it is not checked,
+# so a misspelt name is taken as a rule). Everything internal stays UTC.
+timezone = Europe/Berlin
+
+# Night mode: display off between these local hours, 0-23 (backlight is
+# on/off only on this board). Any touch wakes it for 30 s. night_from is
+# the hour it goes dark, night_to the hour it comes back; a window across
+# midnight works. Both keys or neither: with only one set, night mode stays
+# off and nothing reports it.
+# night_from = 23
+# night_to = 7
+
+# Whether a fired alarm lights the dark display until it is confirmed: on
+# (default) or off.
+# alarm_wake = on
+
+# Watchlist, one pair per line, up to 8. Kraken v2 WebSocket names, up to
+# 23 characters. The FIRST pair is the one charted (Chart and Focus tabs)
+# after boot; a tap on a Market row changes that until the next reset.
+watch = BTC/EUR
+watch = ETH/EUR
+watch = SOL/EUR
+
+# Price alarms show on the display and can switch an isolated output.
+#   alarm = <pair> <above|below> <level> [do0|do1|none]
+# "above" fires when the last price is greater than the level, "below" when
+# it is less. The output is optional and defaults to do0; none means display
+# only. Upper case is fine. Any other word there, and any text after the
+# output, is refused like every other bad line.
+# The pair does not have to be on the watchlist; it is added to the Market
+# tab by itself.
+# They can be changed on the Alarms tab; this file is never written by the
+# device (its backup is kraken-backup.conf). Up to 8 alarms in total.
+# alarm = BTC/EUR above 100000 do0
+# alarm = BTC/EUR below 50000 do1

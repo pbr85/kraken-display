@@ -1,0 +1,74 @@
+# Builds the product firmware (m28_alarms) from a clean checkout.
+# Build only, the result is kept as an artifact for 30 days. Releases and the
+# flash page come from the GitHub mirror (.github/workflows/release.yml), so
+# that a version exists as one build and not two.
+name: firmware
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIO_ENV: m28_alarms
+  CORE_DIR: /root/.platformio-touch43b-core4
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # Downloaded archives only. The toolchain is unpacked and the IDF
+      # libraries are compiled anew each time, so nothing built by an earlier
+      # run can end up in a release.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.CORE_DIR }}/.cache
+            ${{ env.CORE_DIR }}/dist
+          key: pio-${{ hashFiles('platformio.ini') }}
+
+      - name: PlatformIO
+        run: |
+          python3 -m venv /opt/pio
+          /opt/pio/bin/pip install -q platformio==6.2.0
+
+      - name: Build
+        run: |
+          grep -q '^core_dir = ~/.platformio-touch43b-core4$' platformio.ini || { echo "core_dir changed, adjust CORE_DIR here"; exit 1; }
+          export HOME=/root
+          if ! /opt/pio/bin/pio run -e "$PIO_ENV" > build.log 2>&1; then
+            grep -nE 'error|Error|FAILED' build.log | head -n 40
+            tail -n 60 build.log
+            exit 1
+          fi
+          grep -E '^(RAM|Flash):|SUCCESS' build.log | tail -n 4
+          cat include/build_info.h
+
+      - name: Collect
+        id: files
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/*) v="$GITHUB_REF_NAME" ;;
+            *)           v="$(git rev-parse --short=9 HEAD)" ;;
+          esac
+          mkdir out
+          cp ".pio/build/$PIO_ENV/firmware.factory.bin" "out/kraken-display-$v-factory.bin"
+          cp ".pio/build/$PIO_ENV/firmware.bin"         "out/kraken-display-$v-update.bin"
+          cp docs/kraken.conf.example LICENSE THIRD-PARTY-LICENSES.txt out/
+          cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: kraken-display-${{ steps.files.outputs.version }}
+          path: out/
+          retention-days: 30
